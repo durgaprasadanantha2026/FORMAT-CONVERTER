@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0F17" />
+    <meta
+      name="description"
+      content="OmniConvert is an offline-first universal file converter. Convert images, documents, spreadsheets, data, audio and video on your own device — nothing is uploaded."
+    />
+    <title>OmniConvert — convert files offline, on your device</title>
+  </head>
+  <body>
+    <script>
+      // Apply a stored light theme before first paint so the shell never flashes dark.
+      try {
+        if (localStorage.getItem('omniconvert.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+        }
+      } catch (error) {
+        /* storage can be blocked; the dark default is still correct */
+      }
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
