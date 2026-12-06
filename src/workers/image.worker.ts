@@ -67,7 +67,7 @@ async function decode(bytes: ArrayBuffer, from: string): Promise<ImageBitmap> {
   if (from === 'ico') {
     const png = extractIcoPng(source)
     if (!png) {
-      fail('This ICO stores legacy bitmap layers that browsers cannot decode. Use the local engine instead.')
+      fail('This ICO stores legacy bitmap layers that browsers cannot decode.')
     }
     payload = png
     mime = 'image/png'
@@ -83,7 +83,7 @@ async function decode(bytes: ArrayBuffer, from: string): Promise<ImageBitmap> {
     const blob = new Blob([payload as BlobPart], { type: mime })
     return await createImageBitmap(blob)
   } catch {
-    fail(`This ${from.toUpperCase()} file could not be decoded by your browser. Try the local engine.`)
+    fail(`This ${from.toUpperCase()} file could not be decoded by your browser. Try another copy of the file.`)
   }
 }
 
@@ -238,7 +238,7 @@ ctx.onmessage = async (event) => {
 
     if (blob.type !== mime) {
       fail(
-        `Your browser cannot encode ${to.toUpperCase()} from canvas. Use the local engine for this pair.`,
+        `Your browser cannot encode ${to.toUpperCase()} from canvas. Pick PNG, JPG, WEBP or PDF instead.`,
       )
     }
 

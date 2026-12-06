@@ -41,6 +41,7 @@ const EXTENSION_ALIASES: Record<string, string> = {
   text: 'txt',
   odg: 'odp',
   key: 'pptx',
+  b64: 'base64',
 }
 
 /** Longest-extension-first lookup so "archive.tar.gz" resolves to targz. */
@@ -52,7 +53,8 @@ export function formatFromFileName(name: string): string | null {
   for (const ext of candidates) {
     if (lower.endsWith('.' + ext)) {
       const normalized = EXTENSION_ALIASES[ext] ?? ext
-      return normalized
+      // Only ids the registry knows about can start a conversion.
+      if (FORMATS.some((spec) => spec.id === normalized)) return normalized
     }
   }
   return null

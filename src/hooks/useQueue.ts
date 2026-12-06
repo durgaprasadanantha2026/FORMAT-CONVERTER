@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { convertFile } from '../engine/convert'
 import { filterTargets, isAvailable, useCapabilities } from '../lib/capabilities'
 import type { Capabilities } from '../lib/capabilities'
-import { format, formatLabel, pairFor, targetFormatsFor, targetsFor } from '../lib/formats'
+import { format, formatLabel, hasRoute, pairFor, targetsFor } from '../lib/formats'
 import { formatFromFileName, makeId } from '../lib/formatting'
 import { sniff, verifyFile } from '../lib/magic'
 import { defaultOptions, outputNameFor } from '../lib/types'
@@ -23,47 +23,16 @@ const PREFERRED_TARGET: Record<string, string> = {
   svg: 'png',
   tiff: 'png',
   heic: 'jpg',
-  pdf: 'docx',
-  docx: 'pdf',
-  doc: 'pdf',
-  odt: 'pdf',
-  rtf: 'pdf',
+  pdf: 'txt',
   md: 'html',
   html: 'md',
   txt: 'md',
   epub: 'txt',
   xlsx: 'csv',
   xls: 'csv',
-  ods: 'csv',
   csv: 'xlsx',
-  tsv: 'xlsx',
-  pptx: 'pdf',
-  ppt: 'pdf',
-  odp: 'pdf',
-  mp3: 'wav',
-  wav: 'mp3',
-  flac: 'mp3',
-  aac: 'mp3',
-  m4a: 'mp3',
-  ogg: 'mp3',
-  opus: 'mp3',
-  wma: 'mp3',
-  aiff: 'mp3',
-  mp4: 'mp3',
-  webm: 'mp4',
-  mkv: 'mp4',
-  mov: 'mp4',
-  avi: 'mp4',
-  flv: 'mp4',
-  zip: 'targz',
-  tar: 'zip',
-  targz: 'zip',
-  '7z': 'zip',
   json: 'yaml',
   yaml: 'json',
-  xml: 'json',
-  toml: 'json',
-  env: 'json',
   base64: 'txt',
 }
 
@@ -75,7 +44,7 @@ function preferredTargetFor(
   if (override && pairFor(from as any, override as any) && isAvailable(override, caps)) return override
   const preferred = PREFERRED_TARGET[from]
   if (preferred && pairFor(from as any, preferred as any) && isAvailable(preferred, caps)) return preferred
-  const first = filterTargets(targetFormatsFor(from as any), (target) => String(target), caps)[0]
+  const first = filterTargets(targetsFor(from as any), (target) => String(target), caps)[0]
   return first ? String(first) : null
 }
 
@@ -229,6 +198,22 @@ export function useQueue({ keepResults, preferredTarget, onSaved }: UseQueueArgs
             progress: 0,
             options,
             error: check.reason ?? 'The file content does not match its extension.',
+          })
+          continue
+        }
+
+        if (!hasRoute(from as any)) {
+          prepared.push({
+            id: makeId(),
+            file,
+            name: file.name,
+            size: file.size,
+            from: from as any,
+            to: null,
+            status: 'error',
+            progress: 0,
+            options,
+            error: `${formatLabel(from as any)} has no in-browser conversion route in this build — it needs a native codec. Nothing was uploaded.`,
           })
           continue
         }

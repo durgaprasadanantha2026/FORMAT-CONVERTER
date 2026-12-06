@@ -259,7 +259,7 @@ export function OptionsPanel({ job, onChange }: OptionsPanelProps) {
         ) : null}
 
         {!isImage && !isAudio && !isVideo && !isData && !isPdfRaster ? (
-          <p className="option-empty">This pair has no extra settings; the engine uses its safe defaults.</p>
+          <p className="option-empty">This pair has no extra settings; the converter uses its safe defaults.</p>
         ) : null}
       </div>
     </div>

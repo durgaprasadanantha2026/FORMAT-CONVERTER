@@ -198,7 +198,7 @@ async function convertSpreadsheet(request: ConversionRequest): Promise<ResultFil
         ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         : 'application/vnd.oasis.opendocument.spreadsheet'
   } else {
-    throw new Error(`Spreadsheet route ${from} → ${to} is not implemented.`)
+    throw new Error(`Spreadsheets convert to CSV, TSV or JSON in this build; ${to.toUpperCase()} is not available.`)
   }
 
   request.onProgress(95)
@@ -246,7 +246,7 @@ async function convertPdf(request: ConversionRequest): Promise<ConversionOutcome
     }
   }
 
-  throw new Error(`PDF → ${to.toUpperCase()} is not implemented without the local engine.`)
+  throw new Error(`PDF to ${to.toUpperCase()} is not available in this build; PDF converts to TXT, HTML, PNG or JPG.`)
 }
 
 async function convertDocument(request: ConversionRequest): Promise<ResultFile> {
@@ -333,7 +333,7 @@ async function convertDocument(request: ConversionRequest): Promise<ResultFile> 
     }
   }
 
-  throw new Error(`Document route ${from} → ${to} is not implemented without the local engine.`)
+  throw new Error(`This build has no in-browser route from ${from.toUpperCase()} to ${to.toUpperCase()}.`)
 }
 
 function encodeBase64(bytes: Uint8Array): string {
@@ -345,7 +345,7 @@ function encodeBase64(bytes: Uint8Array): string {
   return btoa(binary)
 }
 
-export async function convertFile(request: ConversionRequest): Promise<ConversionOutcome> {
+async function runPipeline(request: ConversionRequest): Promise<ConversionOutcome> {
   // All pairs are client-side only in this build.
   // No engine path needed.
 
@@ -398,6 +398,31 @@ export async function convertFile(request: ConversionRequest): Promise<Conversio
   }
 
   throw new Error(`No client pipeline handles ${request.from} → ${request.to}.`)
+}
+
+/**
+ * Every pipeline is wrapped in a deadline. Worker routes already time out on
+ * their own, but canvas/PDF rendering can stall (for example while the tab is
+ * in the background), which used to leave the queue converting forever.
+ */
+export async function convertFile(request: ConversionRequest): Promise<ConversionOutcome> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([
+      runPipeline(request),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          reject(
+            new Error(
+              `This conversion passed its ${Math.round(request.timeoutMs / 1000)}-second limit and was stopped. Keep the tab visible and try again.`,
+            ),
+          )
+        }, request.timeoutMs)
+      }),
+    ])
+  } finally {
+    if (timer !== undefined) clearTimeout(timer)
+  }
 }
 
 export async function bundleResults(files: ResultFile[]): Promise<Blob> {

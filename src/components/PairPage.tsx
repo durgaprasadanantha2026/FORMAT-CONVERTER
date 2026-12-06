@@ -40,8 +40,6 @@ export function PairPage({ from, to, converter, onNavigate }: PairPageProps) {
     )
   }
 
-  const client = true
-
   return (
     <div className="shell pair-shell">
       <button type="button" className="back-link" onClick={() => onNavigate('/')}>
@@ -91,7 +89,7 @@ export function PairPage({ from, to, converter, onNavigate }: PairPageProps) {
                 <p className="step-title">Keep or change the target</p>
                 <p className="step-text">
                   {target?.label} is selected for you. Per-file options cover quality, sizing,
-                  indentation, bitrate or page range where they apply.
+                  indentation or page range where they apply.
                 </p>
               </div>
             </li>
@@ -100,9 +98,8 @@ export function PairPage({ from, to, converter, onNavigate }: PairPageProps) {
               <div>
                 <p className="step-title">Convert and download</p>
                 <p className="step-text">
-                  {client
-                    ? 'The output is built in memory and offered as a download. You can preview it first, or bundle several results into one ZIP.'
-                    : `The output is built in memory and offered as a download. You can preview it first, or bundle several results into one ZIP. ${target?.label} file directly to this tab.`}
+                  The output is built in memory and offered as a download. You can preview it first, or
+                  bundle several results into one ZIP.
                 </p>
               </div>
             </li>
@@ -177,15 +174,15 @@ export function PairPage({ from, to, converter, onNavigate }: PairPageProps) {
               <summary>What if the conversion fails?</summary>
               <p>
                 The row shows the reason rather than a generic error: a signature mismatch, a truncated
-                file, an unsupported encoder, or a missing native tool are reported separately. Nothing
-                is retried online behind your back.
+                file or an encoder your browser does not ship are reported separately. Nothing is retried
+                online behind your back.
               </p>
             </details>
             <details>
               <summary>Are there size limits?</summary>
               <p>
                 Ten files per batch, 200 MB per file, and a 16,384 × 16,384 pixel ceiling for image
-                work. Archives are checked for expansion bombs before they are repacked.
+                work.
               </p>
             </details>
           </div>

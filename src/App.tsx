@@ -5,10 +5,23 @@ import { FormatsSection } from './components/FormatsSection'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { HistoryPanel } from './components/HistoryPanel'
+import { Limitations } from './components/Limitations'
 import { PairPage } from './components/PairPage'
 import { ThemeWave } from './components/ThemeWave'
-import { clearHistory, deleteHistoryEntry, listBin, listHistory, purgeHistoryEntry, readStoredBlob, restoreHistoryEntry, storageUsage, type HistoryEntry, type StorageUsage } from './lib/db'
-import { format, pairFor, parsePairSlug } from './lib/formats'
+import {
+  clearHistory,
+  deleteHistoryEntry,
+  listBin,
+  listHistory,
+  purgeHistoryEntry,
+  readStoredBlob,
+  restoreHistoryEntry,
+  storageUsage,
+  type HistoryEntry,
+  type StorageUsage,
+} from './lib/db'
+import { downloadBlob } from './lib/formatting'
+import { pairFor, parsePairSlug } from './lib/formats'
 import { loadTheme, loadKeepResults, saveTheme, saveKeepResults, type Theme } from './lib/prefs'
 
 type Route = { kind: 'home' } | { kind: 'pair'; from: string; to: string; slug: string }
@@ -63,22 +76,13 @@ export default function App() {
 
   useEffect(() => {
     if (route.kind === 'pair') {
-      const source = format(route.from as any)
-      const target = format(route.to as any)
-      document.title = `${source?.label ?? route.from} to ${target?.label ?? route.to} — OmniConvert`
+      const source = route.from.toUpperCase()
+      const target = route.to.toUpperCase()
+      document.title = `${source} to ${target} — OmniConvert`
     } else {
       document.title = 'OmniConvert — convert files offline, on your device'
     }
   }, [route])
-
-  useEffect(() => {
-    if (!window.location.hash) return
-    const id = window.location.hash.slice(1)
-    const timer = window.setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ block: 'start' })
-    }, 80)
-    return () => window.clearTimeout(timer)
-  }, [])
 
   const toggleTheme = useCallback(() => {
     if (pendingTheme) return
@@ -92,8 +96,9 @@ export default function App() {
   const clearPendingTheme = useCallback(() => setPendingTheme(null), [])
 
   const navigate = useCallback((path: string, hash?: string) => {
-    if (path !== window.location.pathname) {
-      window.history.pushState({}, '', path)
+    const target = hash ? `${path}#${hash}` : path
+    if (target !== `${window.location.pathname}${window.location.hash}`) {
+      window.history.pushState({}, '', target)
     }
     setRoute(readRoute())
     if (hash) {
@@ -140,7 +145,7 @@ export default function App() {
       setHistoryNote('Moved to the recycle bin. It is kept for 30 days.')
       await refreshHistory()
     },
-    [],
+    [refreshHistory],
   )
 
   const restoreEntry = useCallback(
@@ -149,7 +154,7 @@ export default function App() {
       setHistoryNote('Restored to the history list.')
       await refreshHistory()
     },
-    [],
+    [refreshHistory],
   )
 
   const purgeEntry = useCallback(
@@ -158,17 +163,18 @@ export default function App() {
       setHistoryNote('Removed from the recycle bin for good.')
       await refreshHistory()
     },
-    [],
+    [refreshHistory],
   )
 
   const downloadHistoryEntry = useCallback(async (entry: HistoryEntry) => {
     const blob = await readStoredBlob(entry.id)
-    if (!blob) {
+    if (!blob || blob.size === 0) {
       setHistoryNote('That output is no longer stored in this browser. Run the conversion again to download it.')
       return
     }
+    downloadBlob(blob, entry.outName)
+    setHistoryNote(`Downloaded ${entry.outName}.`)
   }, [])
-
 
   return (
     <>
@@ -186,10 +192,9 @@ export default function App() {
       <main>
         {route.kind === 'home' ? (
           <>
-            <Hero />
+            <Hero onNavigate={navigate} />
             <Converter key="home" preset={null} keepResults={keepResults} onSaved={refreshHistory} />
             <FormatsSection onNavigate={navigate} />
-           
             <HistoryPanel
               entries={history}
               bin={bin}
@@ -204,6 +209,7 @@ export default function App() {
               onDownload={(entry) => void downloadHistoryEntry(entry)}
               onRefresh={() => void refreshHistory()}
             />
+            <Limitations />
           </>
         ) : (
           <PairPage

@@ -79,7 +79,7 @@ export async function saveHistory(entry: HistoryEntry, blob?: Blob): Promise<voi
   try {
     const transaction = database.transaction([HISTORY_STORE, BLOB_STORE], 'readwrite')
     transaction.objectStore(HISTORY_STORE).put(entry)
-    if (blob && entry.deletedAt) {
+    if (blob) {
       transaction.objectStore(BLOB_STORE).put(blob, entry.id)
     } else {
       transaction.objectStore(BLOB_STORE).delete(entry.id)

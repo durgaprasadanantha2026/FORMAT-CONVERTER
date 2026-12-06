@@ -54,7 +54,7 @@ export function HistoryPanel({
   return (
     <section className="section" id="history">
       <SectionHead
-        index="04"
+        index="03"
         title="History"
         note="Conversion metadata stays in this browser's IndexedDB. Output files are kept only if you ask."
         aside={

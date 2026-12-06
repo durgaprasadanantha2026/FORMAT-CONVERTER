@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { filterTargets, useCapabilities } from '../lib/capabilities'
-import { FORMATS, formatLabel } from '../lib/formats'
+import { formatLabel, targetsFor } from '../lib/formats'
 import { downloadBlob, formatBytes, formatDuration, sizeDelta } from '../lib/formatting'
 import type { ConvertOptions, Job } from '../lib/types'
 import { Icon } from './Icon'
@@ -29,11 +29,7 @@ export function FileRow({
 }: FileRowProps) {
   const [optionsOpen, setOptionsOpen] = useState(false)
   const caps = useCapabilities()
-  const targets = filterTargets(
-    FORMATS.filter((f) => f.id !== job.from),
-    (target) => target.id,
-    caps,
-  )
+  const targets = filterTargets(targetsFor(job.from as any), (target) => String(target), caps)
   const done = job.status === 'done' && job.result
   const converting = job.status === 'converting'
   const errored = job.status === 'error'
@@ -65,17 +61,15 @@ export function FileRow({
               className="target-select mono"
               value={job.to ?? ''}
               onChange={(event) => onTargetChange(event.target.value)}
-              disabled={!job.from || errored || converting || busy}
+              disabled={!job.from || errored || converting || busy || targets.length === 0}
               aria-label={`Convert ${job.name} to`}
             >
               {!job.to ? <option value="">Target</option> : null}
-              {targets.map((target) => {
-                return (
-                  <option key={target.id} value={target.id}>
-                    {target.label}
-                  </option>
-                )
-              })}
+              {targets.map((target) => (
+                <option key={String(target)} value={String(target)}>
+                  {formatLabel(target as any)}
+                </option>
+              ))}
             </select>
           </span>
         </div>

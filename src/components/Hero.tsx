@@ -1,44 +1,51 @@
-import { FORMATS } from '../lib/formats'
+import { clientFormatCount, conversionRouteCount } from '../lib/formats'
 
 interface HeroProps {
-  online?: boolean
-  onNavigate?: (path: string, hash?: string) => void
+  onNavigate: (path: string, hash?: string) => void
 }
 
-export function Hero(_props: HeroProps) {
-  const converted = FORMATS.filter((f) => f.client).length
+export function Hero({ onNavigate }: HeroProps) {
   return (
     <section className="hero">
-      <div className="hero-content">
-        <header className="hero-header">
-          <h1 className="hero-title">Convert files entirely in your browser</h1>
-          <p className="hero-sub">No installation required. All 27 supported formats convert locally, keeping your files private.</p>
-        </header>
+      <div className="shell hero-inner">
+        <p className="kicker mono">Private by default · nothing is uploaded</p>
+        <h1 className="hero-title">Convert files entirely in your browser</h1>
+        <p className="hero-sub">
+          Drag a file onto the court and it is checked, converted and returned to you in this tab. No
+          installer, no account, no server-side copy of your work.
+        </p>
 
         <div className="hero-stats">
-          {converted} formats convert in-browser
+          <div className="stat">
+            <p className="stat-label">Formats</p>
+            <p className="stat-value">{clientFormatCount}</p>
+          </div>
+          <div className="stat">
+            <p className="stat-label">Routes</p>
+            <p className="stat-value">{conversionRouteCount}</p>
+          </div>
+          <div className="stat">
+            <p className="stat-label">Uploads</p>
+            <p className="stat-value">0</p>
+          </div>
+          <div className="stat">
+            <p className="stat-label">Offline</p>
+            <p className="stat-value">100%</p>
+          </div>
         </div>
 
-        <nav className="hero-nav" aria-label="Sections">
-          <a
-            href="/#converter"
-            onClick={(event) => {
-              event.preventDefault()
-              _props.onNavigate?.('/', 'converter')
-            }}
+        <div className="hero-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => onNavigate('/', 'converter')}
           >
-            Convert
-          </a>
-          <a
-            href="/#formats"
-            onClick={(event) => {
-              event.preventDefault()
-              _props.onNavigate?.('/', 'formats')
-            }}
-          >
-            Formats
-          </a>
-        </nav>
+            Start converting
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => onNavigate('/', 'formats')}>
+            Browse formats
+          </button>
+        </div>
       </div>
     </section>
   )

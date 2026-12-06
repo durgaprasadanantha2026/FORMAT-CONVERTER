@@ -16,9 +16,11 @@ document.addEventListener(
     if (!(button instanceof HTMLElement) || button.hasAttribute('disabled')) return
     // The basketball has its own drag feel; a scale pop would fight it.
     if (button.closest('.ball-holder')) return
+    // Animate the standalone `scale` property so the hover lift and active
+    // press keep their own `transform` instead of being overwritten.
     button
       .animate(
-        [{ transform: 'scale(0.95)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }],
+        [{ scale: '0.95' }, { scale: '1.03' }, { scale: '1' }],
         { duration: 280, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
       )
       .finished.catch(() => undefined)

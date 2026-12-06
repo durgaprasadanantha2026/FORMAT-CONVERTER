@@ -274,7 +274,11 @@ export function ShootZone({ onFiles, disabled }: ShootZoneProps) {
 
   function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (disabled || phase === 'fly' || phase === 'score') return
-    event.currentTarget.setPointerCapture(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      /* Synthetic or already-released pointers cannot be captured; dragging still works. */
+    }
     drag.current = {
       id: event.pointerId,
       startX: event.clientX,
@@ -457,7 +461,7 @@ export function ShootZone({ onFiles, disabled }: ShootZoneProps) {
           </>
         )}
       </p>
-      <p className="court-hint mono">PNG · JPG · WEBP · AVIF · PDF · DOCX · XLSX · CSV · JSON · ZIP · MP3 · MP4</p>
+      <p className="court-hint mono">PNG · JPG · WEBP · AVIF · PDF · XLSX · CSV · JSON · YAML · MD · HTML · EPUB</p>
       <p className="court-limit">Up to 10 files, 200 MB each. Signatures are checked before anything runs.</p>
       <p className="court-note" aria-live="polite">
         {note ?? ''}
