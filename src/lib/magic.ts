@@ -171,6 +171,8 @@ export function verifyFile(declared: string | null, bytes: Uint8Array): VerifyOu
     if (kind === 'ole') return { ok: true, sniffed }
     return { ok: false, reason: `Expected a legacy Office container for ${declared.toUpperCase()}, found ${kind ?? 'unknown data'}.`, sniffed }
   }
+  // BIN is a raw container: any non-executable payload is accepted as-is.
+  if (declared === 'bin') return { ok: true, sniffed }
   if (declared === 'tar') {
     if (kind === 'targz' || kind === null) return { ok: true, sniffed }
     return { ok: false, reason: 'That does not look like a TAR archive.', sniffed }

@@ -28,6 +28,7 @@ export type FormatId =
   | 'flac'
   | 'mp4'
   | 'webm'
+  | 'bin'
   | 'zip'
   | 'json'
   | 'yaml'
@@ -290,6 +291,16 @@ export const FORMATS: FormatSpec[] = [
 
   // Archives
   {
+    id: 'bin',
+    label: 'BIN',
+    ext: 'bin',
+    mime: 'application/octet-stream',
+    category: 'archives',
+    kind: 'binary',
+    client: true,
+    note: 'Raw binary wrapped into a ZIP container, or written out as base64 text.',
+  },
+  {
     id: 'zip',
     label: 'ZIP',
     ext: 'zip',
@@ -297,7 +308,7 @@ export const FORMATS: FormatSpec[] = [
     category: 'archives',
     kind: 'binary',
     client: false,
-    note: DORMANT,
+    note: 'Written from BIN files in-browser; opening an existing ZIP still needs a native tool.',
   },
 
   // Data
@@ -359,6 +370,7 @@ const ROUTES: Partial<Record<FormatId, FormatId[]>> = {
   json: ['yaml', 'csv'],
   yaml: ['json', 'csv'],
   base64: ['txt', 'json', 'yaml', 'csv'],
+  bin: ['zip', 'base64'],
 }
 
 for (const id of IMAGE_SOURCES) {
@@ -404,6 +416,11 @@ export function targetFormatsFor(from: FormatId) {
 /** Get all formats in a given category. */
 export function formatsInCategory(category: CategoryId) {
   return FORMATS.filter((item) => item.category === category)
+}
+
+/** Sources that can write this format, even when it cannot be read back. */
+export function incomingFor(to: FormatId): FormatId[] {
+  return FORMATS.filter((item) => targetsFor(item.id).includes(to)).map((item) => item.id)
 }
 
 /** Catalogue formats this build cannot convert at all. */
@@ -460,4 +477,5 @@ export const POPULAR_PAIRS: { from: FormatId; to: FormatId }[] = [
   { from: 'json', to: 'yaml' },
   { from: 'md', to: 'html' },
   { from: 'epub', to: 'txt' },
+  { from: 'bin', to: 'zip' },
 ]

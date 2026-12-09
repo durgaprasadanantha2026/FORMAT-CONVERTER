@@ -371,6 +371,24 @@ async function runPipeline(request: ConversionRequest): Promise<ConversionOutcom
     return { files: [await runDataWorker(request)], bundled: false }
   }
 
+  if (request.from === 'bin' && request.to === 'zip') {
+    request.onProgress(20)
+    const { bytes, mime } = await writeEntries('zip', [
+      { name: `${baseName(request.fileName)}.bin`, bytes: new Uint8Array(request.bytes) },
+    ])
+    request.onProgress(95)
+    return {
+      files: [
+        {
+          blob: new Blob([bytes as BlobPart], { type: mime }),
+          name: outputNameFor(request.fileName, 'zip'),
+          mime,
+        },
+      ],
+      bundled: false,
+    }
+  }
+
   if (ARCHIVE_FORMATS.has(request.from) || ARCHIVE_FORMATS.has(request.to as any)) {
     return { files: [await convertArchive(request)], bundled: false }
   }

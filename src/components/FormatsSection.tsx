@@ -5,6 +5,7 @@ import {
   POPULAR_PAIRS,
   formatLabel,
   hasRoute,
+  incomingFor,
   pairSlug,
   targetsFor,
   type CategoryId,
@@ -32,7 +33,7 @@ export function FormatsSection({ onNavigate }: FormatsSectionProps) {
       <SectionHead
         index="02"
         title="Formats"
-        note="27 formats are catalogued; every card marked in-browser converts here, with no native tools and no network call."
+        note={`${FORMATS.length} formats are catalogued; every card marked in-browser converts here, with no native tools and no network call.`}
         aside={
           <div className="format-tabs" role="tablist" aria-label="Filter formats">
             <button
@@ -67,12 +68,13 @@ export function FormatsSection({ onNavigate }: FormatsSectionProps) {
       <ul className="format-grid">
         {visible.map((spec) => {
           const live = hasRoute(spec.id)
+          const writeOnly = !live && incomingFor(spec.id).length > 0
           return (
-            <li key={spec.id} className={`format-item ${live ? '' : 'is-dormant'}`}>
+            <li key={spec.id} className={`format-item ${live || writeOnly ? '' : 'is-dormant'}`}>
               <div className="format-item-top">
                 <span className="format-label">{spec.label}</span>
-                <span className={`format-badge mono ${live ? 'is-browser' : 'is-native'}`}>
-                  {live ? `${targetsFor(spec.id).length} targets` : 'native only'}
+                <span className={`format-badge mono ${live || writeOnly ? 'is-browser' : 'is-native'}`}>
+                  {live ? `${targetsFor(spec.id).length} targets` : writeOnly ? 'write only' : 'native only'}
                 </span>
               </div>
               <span className="format-ext mono">.{spec.ext}</span>

@@ -45,7 +45,8 @@ export function Limitations() {
           </ul>
           <p className="limits-foot">
             They need a native codec or document engine (LibreOffice, FFmpeg, 7-Zip). This build has no
-            local engine and no server, so it does not pretend otherwise.
+            local engine and no server, so it does not pretend otherwise. ZIP is write-only: a BIN file
+            can be wrapped into a ZIP here, but an existing ZIP cannot be opened.
           </p>
         </div>
 
